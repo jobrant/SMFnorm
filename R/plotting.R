@@ -3,6 +3,7 @@
 #' Functions for visualizing methylation data at various stages of the
 #' normalization workflow. Includes density plots, MA plots and PCA/MDS
 #' plots. See \code{\link{plot_efficiency}} for the efficiency curve.
+#' @return Each plot function returns a ggplot object.
 #' @name plotting
 NULL
 
@@ -419,9 +420,12 @@ plot_pca <- function(meth_data,
   
   # Sample if requested
   if (!is.null(sample_size) && nrow(all_data) > 0 && sample_size < nrow(all_data)) {
+    # Evenly spaced sites: the same subset on every call, without touching
+    # the random number stream.
     unique_ids <- unique(all_data$row_id)
-    set.seed(42)
-    sampled_ids <- sample(unique_ids, min(sample_size, length(unique_ids)))
+    keep <- unique(round(seq(1, length(unique_ids),
+                             length.out = min(sample_size, length(unique_ids)))))
+    sampled_ids <- unique_ids[keep]
     all_data <- all_data[all_data$row_id %in% sampled_ids, ]
   }
   
@@ -561,7 +565,7 @@ plot_pca <- function(meth_data,
       stringsAsFactors = FALSE
     )
     total_var <- sum(pca_result$sdev^2)
-    var_explained <- (pca_result$sdev[1:2]^2 / total_var) * 100
+    var_explained <- (pca_result$sdev[seq_len(2)]^2 / total_var) * 100
   } else {
     # Classical MDS
     dist_mat <- stats::dist(t(rate_mat))
@@ -575,7 +579,7 @@ plot_pca <- function(meth_data,
     )
     if (!is.null(mds_result$eig)) {
       pos_eig <- mds_result$eig[mds_result$eig > 0]
-      var_explained <- (pos_eig[1:2] / sum(pos_eig)) * 100
+      var_explained <- (pos_eig[seq_len(2)] / sum(pos_eig)) * 100
     }
   }
   

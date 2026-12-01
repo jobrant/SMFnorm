@@ -3,8 +3,12 @@ Package: SMFnorm
 Title: Normalization of Labeling Efficiency in Single-Molecule Footprinting Data
 Version: 0.99.0
 Authors@R: 
-    person("Jason Orr", "Brant", email = "jobrant@ufl.edu",
-           role = c("aut", "cre"))
+    c(person("Jason Orr", "Brant", email = "jobrant@ufl.edu",
+             role = c("aut", "cre")),
+      person("Kalyanee", "Shirlekar", email = "kshirlekar@ufl.edu",
+             role = "aut"),
+      person("Heather", "Kates", email = "hkates@ufl.edu", role = "aut"),
+      person("Xinyu", "Shen", email = "shenxinyu@ufl.edu", role = "aut"))
 Description: Methyltransferase footprinting assays such as NOMe-seq, MAPit
     and other single-molecule footprinting methods read chromatin
     accessibility from the methylation an exogenous enzyme deposits. How
@@ -21,7 +25,7 @@ BugReports: https://github.com/jobrant/SMFnorm/issues
 biocViews: Software, DNAMethylation, Epigenetics, MethylSeq, Sequencing,
     Normalization, Preprocessing, QualityControl, Visualization
 Depends: 
-    R (>= 4.4.0)
+    R (>= 4.5.0)
 Imports: 
     data.table,
     GenomicRanges,

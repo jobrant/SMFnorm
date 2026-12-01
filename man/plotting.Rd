@@ -3,6 +3,9 @@
 \name{plotting}
 \alias{plotting}
 \title{Visualization Functions for Methylation Data}
+\value{
+Each plot function returns a ggplot object.
+}
 \description{
 Functions for visualizing methylation data at various stages of the
 normalization workflow. Includes density plots, MA plots and PCA/MDS

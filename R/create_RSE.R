@@ -39,8 +39,8 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
   if (!is.list(lol) || is.null(names(lol))) {
     stop("Input 'lol' must be a named list.")
   }
-  if (!all(sapply(lol, function(x) is.list(x) && !is.data.frame(x) &&
-                                     !is.null(names(x))))) {
+  if (!all(vapply(lol, function(x) is.list(x) && !is.data.frame(x) &&
+                                     !is.null(names(x)), logical(1)))) {
     stop("All elements in 'lol' must be named lists of samples (groups, each ",
          "holding its samples). Use split_by_groups() on the output of load_data().")
   }

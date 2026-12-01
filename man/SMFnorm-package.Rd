@@ -27,5 +27,12 @@ Useful links:
 \author{
 \strong{Maintainer}: Jason Orr Brant \email{jobrant@ufl.edu}
 
+Authors:
+\itemize{
+  \item Kalyanee Shirlekar \email{kshirlekar@ufl.edu}
+  \item Heather Kates \email{hkates@ufl.edu}
+  \item Xinyu Shen \email{shenxinyu@ufl.edu}
+}
+
 }
 \keyword{internal}

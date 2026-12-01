@@ -509,7 +509,7 @@
     }
 
     # Validate site indices
-    max_sites <- min(sapply(result, nrow))
+    max_sites <- min(vapply(result, nrow, integer(1)))
     if(any(sites_in_quantile > max_sites)) {
       problem_sites <- sites_in_quantile[sites_in_quantile > max_sites]
       if(diagnostics) message(sprintf("Removing %d out-of-bounds sites",
@@ -524,7 +524,8 @@
     }
 
     # Calculate average rate for this quantile
-    quant_rates <- sapply(result, function(df) mean(df$rate[sites_in_quantile]))
+    quant_rates <- vapply(result, function(df) mean(df$rate[sites_in_quantile]),
+                          numeric(1))
     avg_quant_rate <- mean(quant_rates)
 
     # Calculate and apply scaling factors with structure preservation
@@ -750,7 +751,7 @@ process_all_samples <- function(data_list, type, out,
   u <- unique(as.character(chr))
   clean <- sub("^chr", "", u, ignore.case = TRUE)
   code <- rep(NA_integer_, length(u))
-  autosome <- clean %in% as.character(1:22)
+  autosome <- clean %in% as.character(seq_len(22))
   code[autosome] <- as.integer(clean[autosome])
   code[clean == "X"] <- 23L
   code[clean == "Y"] <- 24L
