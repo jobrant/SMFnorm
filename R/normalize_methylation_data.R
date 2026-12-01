@@ -17,9 +17,12 @@
 #' @param normalize_rates Logical, whether to perform rate normalization
 #' @param rate_within_groups Logical, normalize rates within groups
 #' @param rate_between_groups Logical, normalize rates between groups. There
-#'   is no default: with two or more groups it must be given, because neither
-#'   setting is safe to apply without thought. See "Choosing
-#'   \code{rate_between_groups}" below. Ignored for a single group.
+#'   is no default: with two or more groups it must be given, because each
+#'   setting carries a risk the other avoids. \code{TRUE} protects against
+#'   false positives from an efficiency difference between the groups but
+#'   removes a genuine broad biological difference; \code{FALSE} does the
+#'   reverse. See "Choosing \code{rate_between_groups}" below. Ignored for a
+#'   single group.
 #' @param within_alpha Shrinkage of site-level deviations in the within-group
 #'   rate step (default = 1, no shrinkage). The efficiency correction itself is
 #'   applied in full at any value; see \code{\link{normalize_methylation_rates}}.
@@ -43,25 +46,49 @@
 #' @section Choosing \code{rate_between_groups}:
 #' The within-group step makes the replicates of each group agree. The
 #' between-group step then brings all groups to a common level in every rate
-#' bin. Whether to run it depends on why the groups differ, which the data
-#' alone do not show:
+#' bin. The two settings trade one risk for another, and the data alone do
+#' not show which risk applies.
+#'
+#' \strong{The risk without the between-group step: false positives from an
+#' efficiency gap.} A difference in labeling efficiency between the groups is
+#' called as differential methylation across the genome. Such a gap does not
+#' need a batch effect. Efficiency varies from sample to sample, and with a
+#' few samples per group the group means differ by chance. In simulated
+#' experiments with four samples per group and a between-sample efficiency
+#' SD of 0.10, a quarter of experiments gave more than 100 false-positive
+#' regions and the worst gave over 1,500, against 20 to 50 with no gap. The
+#' within-group step does not help here: with a gap between the groups,
+#' within-group normalization alone gives as many false positives as the
+#' unnormalized data, or slightly more, because the gap is then tested
+#' against less replicate noise. With \code{TRUE} the same experiments stayed
+#' at 20 to 50 false positives, with no loss of sensitivity.
+#'
+#' \strong{The risk with the between-group step: losing a broad biological
+#' difference.} The step cannot tell an efficiency gap from a genuine
+#' difference shared by a large part of the genome, and removes both. In
+#' simulations where 30\% of the genome truly differed between the groups,
+#' \code{TRUE} kept 38\% of that difference (the unnormalized data kept
+#' 92\%) and pushed the opposite shift onto the rest of the genome, giving
+#' thousands of false positives there. The loss grows with the share of the
+#' genome that differs. Local differences such as individual footprints or
+#' differentially accessible regions are kept.
+#'
+#' \strong{Choosing.}
 #' \itemize{
-#'   \item \code{TRUE} removes a difference in labeling efficiency between the
-#'     groups. It equally removes a genuine biological difference that is
-#'     broad (shared by a large part of the genome), and pushes the opposite
-#'     shift onto the remaining sites. Local differences such as individual
-#'     footprints or differentially accessible regions are kept.
-#'   \item \code{FALSE} keeps every difference between the groups, technical
-#'     or biological. Because the replicates have been made to agree, a
-#'     technical difference between the groups is then tested against less
-#'     noise and gives more false positives than the unnormalized data would.
+#'   \item Use \code{TRUE} when the groups are expected to have similar
+#'     overall accessibility, so that a difference in their levels is more
+#'     likely technical or chance than biological. This is the usual case
+#'     when looking for local differences.
+#'   \item Use \code{FALSE} when a broad biological difference is expected
+#'     or is the question (for example a global change in chromatin
+#'     accessibility). Then check the groups with
+#'     \code{plot_efficiency(data, reference = "all")}: if their levels
+#'     differ, genome-wide calls in the direction of that difference may be
+#'     technical, and the data cannot separate the two.
 #' }
-#' Use \code{TRUE} when the groups are expected to have similar overall
-#' accessibility and a difference in their levels is more likely technical
-#' (different batches, enzyme lots or labeling times). Use \code{FALSE} when
-#' a broad biological difference is expected, and then treat a difference in
-#' group levels with care. \code{plot_efficiency(data, reference = "all")}
-#' shows the difference between the groups before the choice is made.
+#' \code{plot_efficiency(data, reference = "all")} shows the difference
+#' between the groups before the choice is made. It shows that a gap is
+#' there, not whether it is technical or biological.
 #'
 #' @details
 #' The defaults (\code{within_alpha = 1}, \code{between_alpha = 1}) apply the
@@ -102,7 +129,15 @@
 #'
 #' @examples
 #' \dontrun{
-#' # Replicates made to agree within each group; group levels left as they are
+#' # Groups expected to have similar overall accessibility: bring them to a
+#' # common level, so an efficiency gap between them is not called as signal
+#' normalized_data <- normalize_methylation_data(
+#'   data_list = split_data,
+#'   rate_between_groups = TRUE
+#' )
+#'
+#' # A broad biological difference is expected: replicates are made to agree
+#' # within each group and the group levels are left as they are
 #' normalized_data <- normalize_methylation_data(
 #'   data_list = split_data,
 #'   rate_between_groups = FALSE
@@ -112,13 +147,6 @@
 #' normalized_data <- normalize_methylation_data(
 #'   data_list = split_data,
 #'   group_names = c("Control", "Treated"),
-#'   rate_between_groups = FALSE
-#' )
-#'
-#' # Also bring the groups to a common level, when a difference between them
-#' # is expected to be technical
-#' normalized_data <- normalize_methylation_data(
-#'   data_list = split_data,
 #'   rate_between_groups = TRUE
 #' )
 #' }

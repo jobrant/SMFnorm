@@ -107,10 +107,14 @@ cannot tell that from a genuine genome-wide biological difference stratified
 by rate, and will remove both. Use \code{between_groups = FALSE} when such a
 difference is expected between conditions.
 
-Within-group normalization on its own is not a neutral fallback. It
-removes each group's replicate spread but leaves the groups' levels as
-they are, so any efficiency difference between groups is tested against
-less noise and looks more significant than in the unnormalized data. With
+Within-group normalization on its own is not a neutral fallback, and it
+does not protect against an efficiency difference between groups. Such a
+difference arises by chance whenever efficiency varies between samples
+and groups are small. The within-group step removes each group's
+replicate spread but leaves the groups' levels as they are, so the
+difference is tested against less noise and gives as many false
+positives as the unnormalized data, or more. Only the between-group step
+removes it. With
 \code{within_groups = TRUE} and \code{between_groups = FALSE}, a warning
 is issued when the groups' mean rates differ by more than 5\\% of their
 average.

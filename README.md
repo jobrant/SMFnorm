@@ -90,15 +90,31 @@ single_data <- load_single_file(
 - Within a bin the deviations are mostly sampling noise, so α < 1 shrinks noise
   and makes downstream tests overconfident (more false positives). Keep α = 1
   for differential analysis.
-- `rate_between_groups` has no default and must be chosen. The between-group
-  step cannot tell a global efficiency difference from a genuine broad
-  biological difference: `TRUE` removes both (local differences such as DMRs
-  are kept). `FALSE` keeps both, and a technical difference between groups
-  then gives more false positives than unnormalized data, because the
-  replicates have been made to agree. Use `TRUE` when a difference in group
-  levels is more likely technical, `FALSE` when a broad biological difference
-  is expected. `plot_efficiency(data, reference = "all")` shows the difference
-  between groups.
+- `rate_between_groups` has no default and must be chosen. Each setting
+  carries a risk the other avoids:
+
+  | | `rate_between_groups = TRUE` | `rate_between_groups = FALSE` |
+  |---|---|---|
+  | Efficiency gap between groups | removed | kept: false positives across the genome, as many as in unnormalized data or more |
+  | Broad biological difference | removed, with the opposite shift pushed onto the rest of the genome | kept |
+  | Local differences (footprints, DMRs) | kept | kept |
+
+  - An efficiency gap does not need a batch effect. Efficiency varies from
+    sample to sample, and with a few samples per group the group means differ
+    by chance. In simulated experiments with four samples per group and a
+    between-sample efficiency SD of 0.10, a quarter gave more than 100
+    false-positive regions without the between-group step (the worst over
+    1,500), against 20 to 50 with it.
+  - The within-group step alone does not protect against such a gap.
+  - The cost of `TRUE` grows with the share of the genome that truly differs:
+    with 30% differing, 38% of the difference was kept (92% in unnormalized
+    data).
+  - Use `TRUE` when the groups are expected to have similar overall
+    accessibility, the usual case when looking for local differences. Use
+    `FALSE` when a broad biological difference is expected or is the
+    question.
+  - `plot_efficiency(data, reference = "all")` shows a gap between the
+    groups. It cannot show whether the gap is technical or biological.
 
 ### Visualization and Diagnostics
 
