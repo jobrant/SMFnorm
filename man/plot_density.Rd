@@ -37,15 +37,18 @@ normalization stages are provided, each stage is shown in a separate
 facet for easy comparison.
 }
 \examples{
-\dontrun{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE,
+                                              diagnostics = FALSE)
+
 # Single stage
 plot_density(split_data)
 
 # Compare normalization stages
-plot_density(
-  list(raw = raw_data, normalized = norm_data),
-  stages = c("raw", "normalized")
-)
-}
+plot_density(list(Before = split_data, After = normalized_data))
 
 }

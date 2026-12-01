@@ -18,6 +18,13 @@
 #'  M) match with or without a "chr" prefix. A sample containing the same site
 #'  twice is an error.
 #'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' shared <- find_shared_sites(all_samples)
+#' vapply(shared, nrow, integer(1))
+#'
 #' @export
 find_shared_sites <- function(allc, filter = TRUE, quiet = FALSE) {
   # Input validation

@@ -20,3 +20,15 @@ with each group containing its replicates.
 Splits data list into group specific lists so all replicates per group are together.
 Works with data loaded using load_data().
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(all_samples)
+names(split_data)
+names(split_data$Control)
+
+# One group only
+controls <- split_by_groups(all_samples, group_names = "Control")
+
+}

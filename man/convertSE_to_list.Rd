@@ -28,3 +28,14 @@ Groups and samples are read from the \code{group} and \code{sample} columns
 of \code{colData}, which \code{create_RSE} writes. If either column is
 absent, the column names are split at their first underscore instead.
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+rse <- create_RSE(split_data, verbose = FALSE)
+back <- convertSE_to_list(rse, verbose = FALSE)
+names(back)
+head(back$Control$Control_1)
+
+}

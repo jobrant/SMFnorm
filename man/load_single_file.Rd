@@ -21,3 +21,9 @@ A data.table containing the methylation data.
 \description{
 Load a single methylation data file for visualization or other purposes.
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+one <- load_single_file(file.path(example_dir, "Control_1_GCH.tsv.gz"))
+head(one)
+
+}

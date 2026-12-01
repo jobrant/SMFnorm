@@ -63,3 +63,19 @@ when there is none). Chromosome names are written in UCSC style, as in
 added and "MT" becomes "chrM"; names that already have the prefix are
 written unchanged.
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE,
+                                              diagnostics = FALSE)
+out_dir <- tempfile("bedgraph_")
+dir.create(out_dir)
+
+# One file per sample
+files <- create_bedgraph(normalized_data, type = "meth", out = out_dir)
+basename(files)
+
+}

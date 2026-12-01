@@ -36,3 +36,13 @@ This function takes a nested named list of methylation data frames and converts 
 into a single \code{RangedSummarizedExperiment} object. It expects all data frames to
 contain filtered and common sites across all samples.
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+rse <- create_RSE(split_data, verbose = FALSE)
+rse
+SummarizedExperiment::colData(rse)
+
+}

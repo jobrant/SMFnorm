@@ -38,16 +38,19 @@ utils::globalVariables(c(
 #' @return A ggplot object.
 #'
 #' @examples
-#' \dontrun{
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized_data <- normalize_methylation_data(split_data,
+#'                                               rate_between_groups = TRUE,
+#'                                               diagnostics = FALSE)
+#'
 #' # Single stage
 #' plot_density(split_data)
 #'
 #' # Compare normalization stages
-#' plot_density(
-#'   list(raw = raw_data, normalized = norm_data),
-#'   stages = c("raw", "normalized")
-#' )
-#' }
+#' plot_density(list(Before = split_data, After = normalized_data))
 #'
 #' @export
 plot_density <- function(meth_data,
@@ -102,14 +105,19 @@ plot_density <- function(meth_data,
 #' across the full range of A.
 #'
 #' @examples
-#' \dontrun{
-#' # Compare first two samples automatically
-#' plot_ma(list(raw = raw_data, normalized = norm_data),
-#'         stages = c("raw", "normalized"))
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized_data <- normalize_methylation_data(split_data,
+#'                                               rate_between_groups = TRUE,
+#'                                               diagnostics = FALSE)
 #'
-#' # Specify a sample pair
-#' plot_ma(split_data, pair = c("WT_1", "WT_2"))
-#' }
+#' # The first two samples, before and after normalization
+#' plot_ma(list(Before = split_data, After = normalized_data))
+#'
+#' # A chosen pair of samples
+#' plot_ma(split_data, pair = c("Control_1", "Treated_1"))
 #'
 #' @export
 plot_ma <- function(meth_data,
@@ -237,19 +245,18 @@ plot_ma <- function(meth_data,
 #' the axes reflect the variance structure of that specific stage.
 #'
 #' @examples
-#' \dontrun{
-#' # Single stage PCA
-#' plot_pca(split_data)
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized_data <- normalize_methylation_data(split_data,
+#'                                               rate_between_groups = TRUE,
+#'                                               diagnostics = FALSE)
 #'
-#' # Compare stages
-#' plot_pca(
-#'   list(raw = raw_data, normalized = norm_data),
-#'   stages = c("raw", "normalized")
-#' )
+#' plot_pca(list(Before = split_data, After = normalized_data), n_sites = 2000)
 #'
-#' # Use MDS instead
-#' plot_pca(split_data, method = "mds")
-#' }
+#' # Multidimensional scaling instead
+#' plot_pca(split_data, method = "mds", n_sites = 2000)
 #'
 #' @export
 plot_pca <- function(meth_data,

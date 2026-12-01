@@ -45,7 +45,7 @@
 #'   \deqn{x'_{s,i} = \bar{m}_b + \alpha (x_{s,i} - m_{s,b})}
 #'   where \eqn{m_{s,b}} is sample \eqn{s}'s own mean over the bin's sites and
 #'   \eqn{\bar{m}_b} is the average of those means across samples. Results are
-#'   clipped to [0, 1].
+#'   clipped to the range 0 to 1.
 #'
 #'   The two means do different jobs:
 #'   \itemize{
@@ -88,6 +88,17 @@
 #' @return List of lists containing normalized methylation data, with the
 #'   group and sample names of the input (or the groups in \code{group_names});
 #'   or, for an object, an object of the same class
+#'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized <- normalize_methylation_rates(split_data, between_groups = TRUE,
+#'                                           diagnostics = FALSE)
+#' # Mean rate of each sample before and after
+#' sapply(split_data, function(g) sapply(g, function(s) mean(s$rate)))
+#' sapply(normalized, function(g) sapply(g, function(s) mean(s$rate)))
 #'
 #' @export
 normalize_methylation_rates <- function(data_list,

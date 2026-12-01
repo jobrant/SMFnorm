@@ -1,0 +1,257 @@
+---
+title: "Normalizing labeling efficiency in footprinting data with SMFnorm"
+author:
+- name: Jason Orr Brant
+  affiliation: University of Florida
+package: SMFnorm
+output:
+  BiocStyle::html_document:
+    toc_float: true
+vignette: >
+  %\VignetteIndexEntry{Normalizing labeling efficiency in footprinting data with SMFnorm}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4, message = FALSE)
+```
+
+# Introduction
+
+Methyltransferase footprinting assays (NOMe-seq, MAPit and other
+single-molecule footprinting methods) read chromatin accessibility from the
+methylation that an exogenous enzyme deposits on accessible DNA. How
+completely a sample is labeled depends on the enzyme, its amount, the
+incubation and the chromatin preparation, and it differs from sample to
+sample. A sample labeled less efficiently has lower methylation everywhere,
+and when two groups of samples differ in efficiency that difference is called
+as differential accessibility across the genome.
+
+`r Biocpkg("SMFnorm")` removes efficiency differences by quantile-bin
+normalization of methylation rates. Sites are grouped into bins of similar
+rate, and within each bin every sample is shifted to the level the samples
+share. Local differences, such as a footprint or a differentially accessible
+region, involve few of the sites in any bin and are kept.
+
+Normalization has two steps:
+
+- **Within groups.** The replicates of each group are brought to their
+  common level.
+- **Between groups.** All groups are brought to one level. This step is a
+  choice you have to make; see [Choosing the between-group step].
+
+This vignette runs the workflow on a small simulated dataset that ships with
+the package.
+
+# Installation
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("SMFnorm")
+```
+
+# The example data
+
+The example has two groups of two samples, `Control` and `Treated`, with
+6,000 GpC sites on part of chromosome 21. It was simulated
+(`inst/scripts/make_example_data.R`) so that the truth is known:
+
+- All samples share the same true methylation, except in one 30 kb region
+  (chr21:16,000,000-16,030,000) where `Treated` is 0.25 higher.
+- Each sample was labeled with its own efficiency: 0.92 and 0.80 in
+  `Control`, 0.74 and 0.66 in `Treated`. The groups therefore also differ
+  technically.
+
+Input files are tab-separated with the columns chromosome, position, strand,
+site context, methylated reads and total reads. A sample sheet names the
+files and assigns samples to groups.
+
+```{r load}
+library(SMFnorm)
+
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+read.csv(file.path(example_dir, "sample_sheet.csv"))
+
+all_samples <- load_data(
+    dir_path = example_dir,
+    sample_sheet = file.path(example_dir, "sample_sheet.csv"))
+head(all_samples$Control_1)
+```
+
+`summarize_meth()` gives the number of sites, coverage and mean methylation
+rate of each sample. The mean rates already show the efficiency differences.
+
+```{r summarize}
+summarize_meth(all_samples, show_site_types = FALSE)
+```
+
+Normalization compares samples site by site, so the samples must hold the
+same sites. `find_shared_sites()` keeps the sites present in every sample,
+and `split_by_groups()` arranges the samples by group.
+
+```{r split}
+shared <- find_shared_sites(all_samples, quiet = TRUE)
+split_data <- split_by_groups(shared)
+names(split_data)
+names(split_data$Control)
+```
+
+# Looking at efficiency
+
+`plot_efficiency()` bins the sites by methylation rate and shows, for each
+sample, how far its rate is from a reference in every bin. A sample labeled
+less efficiently lies below the reference, and by more at higher rates.
+
+With `reference = "all"` every sample is compared with the mean of all
+samples, which shows differences within and between groups:
+
+```{r efficiency-raw}
+plot_efficiency(split_data, reference = "all")
+```
+
+The two `Treated` samples lie below the two `Control` samples across the
+whole range: a gap between the groups. The plot shows that the gap is there.
+It cannot show whether the gap is technical or biological; here we know it is
+technical because the data were simulated that way.
+
+# Choosing the between-group step
+
+`rate_between_groups` has no default, because each setting carries a risk the
+other avoids.
+
+| | `rate_between_groups = TRUE` | `rate_between_groups = FALSE` |
+|---|---|---|
+| Efficiency gap between groups | removed | kept, and called as differential methylation across the genome |
+| Broad biological difference | removed, with the opposite shift pushed onto the rest of the genome | kept |
+| Local differences | kept | kept |
+
+Two points are easy to miss:
+
+- **An efficiency gap does not need a batch effect.** Efficiency varies from
+  sample to sample, and with a few samples per group the group means differ
+  by chance.
+- **Within-group normalization alone does not protect against a gap.** It
+  makes the replicates agree and leaves the gap in place.
+
+Use `TRUE` when the groups are expected to have similar overall
+accessibility, which is the usual case when looking for local differences.
+Use `FALSE` when a broad biological difference is expected or is the
+question, and then read genome-wide differences in the direction of the gap
+with care.
+
+# Normalizing
+
+The example groups are expected to be similar apart from one region, so the
+between-group step is used.
+
+```{r normalize}
+normalized <- normalize_methylation_data(
+    data_list = split_data,
+    min_coverage = 10,
+    rate_between_groups = TRUE,
+    diagnostics = FALSE)
+```
+
+The result has the same structure as the input, with the `rate` column
+normalized. Read counts and coverage are left as observed.
+
+```{r efficiency-after, fig.height = 4.5}
+plot_efficiency(list(Before = split_data, After = normalized),
+                reference = "all")
+```
+
+After normalization all four samples follow the reference.
+
+For comparison, the within-group step alone brings each pair of replicates
+together and leaves the groups apart. SMFnorm warns when it is asked to do
+this and the group levels differ.
+
+```{r within-only, warning = TRUE}
+within_only <- normalize_methylation_data(
+    data_list = split_data,
+    min_coverage = 10,
+    rate_between_groups = FALSE,
+    diagnostics = FALSE)
+plot_efficiency(within_only, reference = "all")
+```
+
+## What happened to the real difference
+
+Because the data are simulated, we can check the one region that truly
+differs against the rest.
+
+```{r region}
+group_difference <- function(data) {
+    control <- rowMeans(sapply(data$Control, function(s) s$rate))
+    treated <- rowMeans(sapply(data$Treated, function(s) s$rate))
+    pos <- data$Control[[1]]$pos
+    in_region <- pos >= 16000000 & pos <= 16030000
+    c(region = mean((treated - control)[in_region]),
+      elsewhere = mean((treated - control)[!in_region]))
+}
+round(rbind(
+    raw = group_difference(split_data),
+    within_only = group_difference(within_only),
+    within_and_between = group_difference(normalized)), 3)
+```
+
+In the raw data the efficiency gap lowers `Treated` everywhere, which hides
+part of the real increase in the region and creates a difference where there
+is none. After normalization the difference elsewhere is close to zero and
+the region stands out. Within-group normalization alone leaves both problems
+as they were.
+
+# Other diagnostic plots
+
+`visualize_normalization()` collects several plots for a set of stages. The
+individual functions are `plot_efficiency()`, `plot_density()`, `plot_pca()`
+and `plot_ma()`.
+
+```{r report, fig.height = 6}
+report <- visualize_normalization(
+    data_list = list(Before = split_data, After = normalized),
+    plots = c("efficiency", "density"))
+report$combined
+```
+
+# Working with Bioconductor objects
+
+The normalization functions also take a `RangedSummarizedExperiment` (assays
+`coverage` and `rate`) or a `BSseq` object and return the same class. Groups
+are read from a column of `colData` (`group` by default).
+
+```{r rse}
+rse <- create_RSE(split_data, verbose = FALSE)
+rse
+
+normalized_rse <- normalize_methylation_data(
+    rse, min_coverage = 10, rate_between_groups = TRUE, diagnostics = FALSE)
+S4Vectors::metadata(normalized_rse)$SMFnorm$rate_between_groups
+```
+
+The settings used are stored in `metadata(x)$SMFnorm`. Assays held on disk
+are read into memory.
+
+# Exporting tracks
+
+Normalized rates can be written as bedGraph or BigWig files for a genome
+browser, per sample or with the replicates of a group combined.
+
+```{r export}
+out_dir <- tempfile("tracks_")
+create_bigwig(normalized, type = "meth", out = out_dir,
+              sample_name = "Control_1", genome = "hg38")
+create_bigwig(normalized, type = "meth", out = out_dir,
+              group_name = "Treated", aggregate_replicates = TRUE,
+              genome = "hg38")
+list.files(out_dir)
+```
+
+# Session information
+
+```{r session}
+sessionInfo()
+```

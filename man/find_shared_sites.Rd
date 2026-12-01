@@ -30,3 +30,11 @@ names are matched as written, except that the standard names (1-22, X, Y,
 M) match with or without a "chr" prefix. A sample containing the same site
 twice is an error.
 }
+\examples{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+shared <- find_shared_sites(all_samples)
+vapply(shared, nrow, integer(1))
+
+}

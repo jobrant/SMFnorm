@@ -1,15 +1,27 @@
 Type: Package
 Package: SMFnorm
-Title: What the Package Does (Title Case)
-Version: 0.2.0
-Author: Jason Orr Brant <jobrant@ufl.edu>
-Maintainer: Jason Orr Brant <jobrant@ufl.edu>
-Description: SMFnorm is a specialized R package designed for normalizing methylation data from genome-wide footprinting, 
-    such as MAPit-CpGiant or MAPit-RRBS, NOMe-seq or Fiber-seq. It implements a sophisticated quantile-bin shrinkage 
-    normalization process that addresses technical variation between replicates while preserving biological signals.
+Title: Normalization of Labeling Efficiency in Single-Molecule Footprinting Data
+Version: 0.99.0
+Authors@R: 
+    person("Jason Orr", "Brant", email = "jobrant@ufl.edu",
+           role = c("aut", "cre"))
+Description: Methyltransferase footprinting assays such as NOMe-seq, MAPit
+    and other single-molecule footprinting methods read chromatin
+    accessibility from the methylation an exogenous enzyme deposits. How
+    completely each sample is labeled varies, and a difference in labeling
+    efficiency between samples appears as a difference in methylation across
+    the genome. SMFnorm removes it by quantile-bin normalization of
+    methylation rates, within groups of replicates and optionally between
+    groups, and provides loaders, diagnostic plots (including the efficiency
+    curve of each sample), SummarizedExperiment and BSseq support, and
+    bedGraph and BigWig export.
 License: GPL (>= 3)
+URL: https://github.com/jobrant/SMFnorm
+BugReports: https://github.com/jobrant/SMFnorm/issues
+biocViews: Software, DNAMethylation, Epigenetics, MethylSeq, Sequencing,
+    Normalization, Preprocessing, QualityControl, Visualization
 Depends: 
-    parallel,
+    R (>= 4.4.0)
 Imports: 
     data.table,
     GenomicRanges,
@@ -19,6 +31,7 @@ Imports:
     grid,
     IRanges,
     methods,
+    parallel,
     patchwork,
     progress,
     purrr,
@@ -30,12 +43,14 @@ Imports:
     SummarizedExperiment,
     utils
 Suggests:
+    BiocStyle,
     bsseq,
-    cowplot,
-    testthat (>= 3.0.0),
-    tools
+    HDF5Array,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
 LinkingTo: 
     Rcpp

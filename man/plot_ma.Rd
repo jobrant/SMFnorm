@@ -57,13 +57,18 @@ A well-normalized dataset should show points centered around M = 0
 across the full range of A.
 }
 \examples{
-\dontrun{
-# Compare first two samples automatically
-plot_ma(list(raw = raw_data, normalized = norm_data),
-        stages = c("raw", "normalized"))
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE,
+                                              diagnostics = FALSE)
 
-# Specify a sample pair
-plot_ma(split_data, pair = c("WT_1", "WT_2"))
-}
+# The first two samples, before and after normalization
+plot_ma(list(Before = split_data, After = normalized_data))
+
+# A chosen pair of samples
+plot_ma(split_data, pair = c("Control_1", "Treated_1"))
 
 }

@@ -19,8 +19,12 @@ create_bigwig(
 )
 }
 \arguments{
-\item{meth_data}{List object returned by \code{\link{load_data}} containing
-methylation data with a \code{sample_metadata} attribute.}
+\item{meth_data}{Methylation data: the list of samples returned by
+\code{\link{load_data}} (with its \code{sample_metadata} attribute), or
+a list of groups, each a list of samples, as returned by
+\code{\link{split_by_groups}} and
+\code{\link{normalize_methylation_data}}. Sample names must be unique
+across groups.}
 
 \item{type}{Character string specifying the score to write.
 One of \code{"meth"} (methylation rate) or \code{"cov"} (coverage).}
@@ -41,7 +45,9 @@ Ignored when \code{chrom_sizes_file} is provided.}
 (tab-separated: chr, length). If provided, overrides \code{genome}.}
 
 \item{aggregate_replicates}{Logical. If \code{TRUE}, aggregates replicates
-within a group using coverage-weighted mean rates. Default is \code{FALSE}.}
+within a group using coverage-weighted mean rates, computed from the
+\code{rate} column so that normalized rates are the ones exported.
+Default is \code{FALSE}.}
 
 \item{min_coverage}{Minimum coverage threshold for including sites.
 Default is 1.}
@@ -89,40 +95,28 @@ This function requires the \pkg{rtracklayer} package. Install it from
 Bioconductor with \code{BiocManager::install("rtracklayer")} if needed.
 }
 \examples{
-\dontrun{
-# Load data
-all_samples <- load_data(
-  dir_path = "path/to/files",
-  sample_sheet = "samples.csv"
-)
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE,
+                                              diagnostics = FALSE)
+out_dir <- tempfile("bigwig_")
 
-# Export single sample methylation rates
-create_bigwig(
-  meth_data = all_samples,
-  out = "bigwigs",
-  sample_name = "allc_M1N2",
-  type = "meth"
-)
+# Normalized methylation rates of one sample
+create_bigwig(normalized_data, type = "meth", out = out_dir,
+              sample_name = "Control_1", genome = "hg38")
 
-# Export depth-scaled coverage for one sample
-create_bigwig(
-  meth_data = all_samples,
-  out = "bigwigs",
-  sample_name = "allc_M1N2",
-  type = "cov",
-  normalize_coverage = TRUE
-)
+# Replicates of a group combined
+create_bigwig(normalized_data, type = "meth", out = out_dir,
+              group_name = "Treated", aggregate_replicates = TRUE,
+              genome = "hg38")
 
-# Export aggregated replicates, split by strand
-create_bigwig(
-  meth_data = all_samples,
-  out = "bigwigs",
-  aggregate_replicates = TRUE,
-  group_name = "M1",
-  type = "meth",
-  split_strand = TRUE
-)
-}
+# Depth-scaled coverage, from the data as loaded
+create_bigwig(all_samples, type = "cov", out = out_dir,
+              sample_name = "Control_1", normalize_coverage = TRUE)
+list.files(out_dir)
 
 }
 \seealso{

@@ -27,6 +27,19 @@
 #'   or contains a line that is not a valid record. Any chromosome names are
 #'   accepted.
 #'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' names(all_samples)
+#' head(all_samples[[1]])
+#' attr(all_samples, "sample_metadata")
+#'
+#' # One group only, keeping sites with at least 10 reads
+#' controls <- load_data(example_dir,
+#'                       file.path(example_dir, "sample_sheet.csv"),
+#'                       groups = "Control", min_coverage = 10)
+#'
 #' @export
 
 load_data <- function(dir_path, sample_sheet, type = NULL, groups = NULL,

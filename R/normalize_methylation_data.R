@@ -127,8 +127,15 @@
 #' \code{metadata(x)$SMFnorm}. On-disk (HDF5-backed) assays are read into
 #' memory, and the result is held in memory.
 #'
+#' @seealso
+#' \code{\link{normalize_methylation_rates}} for rate normalization only
+#'
 #' @examples
-#' \dontrun{
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#'
 #' # Groups expected to have similar overall accessibility: bring them to a
 #' # common level, so an efficiency gap between them is not called as signal
 #' normalized_data <- normalize_methylation_data(
@@ -137,22 +144,18 @@
 #' )
 #'
 #' # A broad biological difference is expected: replicates are made to agree
-#' # within each group and the group levels are left as they are
-#' normalized_data <- normalize_methylation_data(
+#' # within each group and the group levels are left as they are. The example
+#' # groups differ in level, so this warns.
+#' within_only <- normalize_methylation_data(
 #'   data_list = split_data,
 #'   rate_between_groups = FALSE
 #' )
 #'
-#' # Two of the groups only
-#' normalized_data <- normalize_methylation_data(
-#'   data_list = split_data,
-#'   group_names = c("Control", "Treated"),
-#'   rate_between_groups = TRUE
-#' )
-#' }
-#'
-#' @seealso
-#' \code{\link{normalize_methylation_rates}} for rate normalization only
+#' # A RangedSummarizedExperiment in, the same class out
+#' rse <- create_RSE(split_data, verbose = FALSE)
+#' normalized_rse <- normalize_methylation_data(rse, rate_between_groups = TRUE,
+#'                                              diagnostics = FALSE)
+#' S4Vectors::metadata(normalized_rse)$SMFnorm$rate_between_groups
 #'
 #' @export
 #'

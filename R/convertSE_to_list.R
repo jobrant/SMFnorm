@@ -18,6 +18,16 @@
 #' @return A doubly-nested named list of \code{data.table} objects, with groups
 #'   and samples named as they were given to \code{create_RSE}.
 #'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' rse <- create_RSE(split_data, verbose = FALSE)
+#' back <- convertSE_to_list(rse, verbose = FALSE)
+#' names(back)
+#' head(back$Control$Control_1)
+#'
 #' @export
 
 convertSE_to_list <- function(rse, groups = NULL, verbose = TRUE) {

@@ -11,6 +11,17 @@
 #' @return A list containing samples organized by group,
 #' with each group containing its replicates.
 #'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(all_samples)
+#' names(split_data)
+#' names(split_data$Control)
+#'
+#' # One group only
+#' controls <- split_by_groups(all_samples, group_names = "Control")
+#'
 #' @export
 #'
 

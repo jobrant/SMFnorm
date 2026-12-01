@@ -16,13 +16,13 @@
 #'   printing to the console.
 #'
 #' @examples
-#' \dontrun{
-#' all_samples <- load_data(dir_path = "data/", sample_sheet = "samples.csv")
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
 #' summarize_meth(all_samples)
 #'
 #' split_data <- split_by_groups(all_samples)
 #' summarize_meth(split_data)
-#' }
 #'
 #' @export
 summarize_meth <- function(meth_data, show_site_types = TRUE) {

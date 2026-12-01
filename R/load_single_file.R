@@ -8,6 +8,11 @@
 #' @param min_coverage Integer. Minimum coverage threshold. Sites with coverage
 #'   below this value are excluded during loading. Default is 0 (no filtering). 
 #' @return A data.table containing the methylation data.
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' one <- load_single_file(file.path(example_dir, "Control_1_GCH.tsv.gz"))
+#' head(one)
+#'
 #' @export
 load_single_file <- function(file_path, use_cpp = TRUE, min_coverage = 0L) {
   # Check if file exists

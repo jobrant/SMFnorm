@@ -6,8 +6,12 @@
 #' is exported as unstranded by default, or optionally split into separate
 #' forward and reverse strand files.
 #'
-#' @param meth_data List object returned by \code{\link{load_data}} containing
-#'   methylation data with a \code{sample_metadata} attribute.
+#' @param meth_data Methylation data: the list of samples returned by
+#'   \code{\link{load_data}} (with its \code{sample_metadata} attribute), or
+#'   a list of groups, each a list of samples, as returned by
+#'   \code{\link{split_by_groups}} and
+#'   \code{\link{normalize_methylation_data}}. Sample names must be unique
+#'   across groups.
 #' @param type Character string specifying the score to write.
 #'   One of \code{"meth"} (methylation rate) or \code{"cov"} (coverage).
 #' @param out Directory path for output BigWig files. Created if it does not exist.
@@ -21,7 +25,9 @@
 #' @param chrom_sizes_file Path to a custom chromosome sizes file
 #'   (tab-separated: chr, length). If provided, overrides \code{genome}.
 #' @param aggregate_replicates Logical. If \code{TRUE}, aggregates replicates
-#'   within a group using coverage-weighted mean rates. Default is \code{FALSE}.
+#'   within a group using coverage-weighted mean rates, computed from the
+#'   \code{rate} column so that normalized rates are the ones exported.
+#'   Default is \code{FALSE}.
 #' @param min_coverage Minimum coverage threshold for including sites.
 #'   Default is 1.
 #' @param split_strand Logical. If \code{TRUE}, creates separate BigWig files
@@ -57,44 +63,32 @@
 #' This function requires the \pkg{rtracklayer} package. Install it from
 #' Bioconductor with \code{BiocManager::install("rtracklayer")} if needed.
 #'
-#' @examples
-#' \dontrun{
-#' # Load data
-#' all_samples <- load_data(
-#'   dir_path = "path/to/files",
-#'   sample_sheet = "samples.csv"
-#' )
-#'
-#' # Export single sample methylation rates
-#' create_bigwig(
-#'   meth_data = all_samples,
-#'   out = "bigwigs",
-#'   sample_name = "allc_M1N2",
-#'   type = "meth"
-#' )
-#'
-#' # Export depth-scaled coverage for one sample
-#' create_bigwig(
-#'   meth_data = all_samples,
-#'   out = "bigwigs",
-#'   sample_name = "allc_M1N2",
-#'   type = "cov",
-#'   normalize_coverage = TRUE
-#' )
-#'
-#' # Export aggregated replicates, split by strand
-#' create_bigwig(
-#'   meth_data = all_samples,
-#'   out = "bigwigs",
-#'   aggregate_replicates = TRUE,
-#'   group_name = "M1",
-#'   type = "meth",
-#'   split_strand = TRUE
-#' )
-#' }
-#'
 #' @seealso \code{\link{create_bedgraph}} for bedGraph export,
 #'   \code{\link{load_data}} for loading methylation data.
+#'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized_data <- normalize_methylation_data(split_data,
+#'                                               rate_between_groups = TRUE,
+#'                                               diagnostics = FALSE)
+#' out_dir <- tempfile("bigwig_")
+#'
+#' # Normalized methylation rates of one sample
+#' create_bigwig(normalized_data, type = "meth", out = out_dir,
+#'               sample_name = "Control_1", genome = "hg38")
+#'
+#' # Replicates of a group combined
+#' create_bigwig(normalized_data, type = "meth", out = out_dir,
+#'               group_name = "Treated", aggregate_replicates = TRUE,
+#'               genome = "hg38")
+#'
+#' # Depth-scaled coverage, from the data as loaded
+#' create_bigwig(all_samples, type = "cov", out = out_dir,
+#'               sample_name = "Control_1", normalize_coverage = TRUE)
+#' list.files(out_dir)
 #'
 #' @export
 create_bigwig <- function(
@@ -157,6 +151,12 @@ create_bigwig <- function(
     genome     = genome_label
   )
   
+  # A list of groups (split or normalized data) becomes a list of samples,
+  # with the groups taken from its structure.
+  if (.is_group_list(meth_data)) {
+    meth_data <- .flatten_group_list(meth_data)
+  }
+
   # Retrieve sample metadata 
   sample_metadata <- attr(meth_data, "sample_metadata")
   if (is.null(sample_metadata)) {
@@ -281,11 +281,55 @@ create_bigwig <- function(
   
   combined <- data.table::rbindlist(meth_data[samples_in_group])
   
+  # Coverage-weighted mean of the rate column. For data as loaded this
+  # equals sum(mc) / sum(cov); for normalized data the rates have changed
+  # and the counts have not, so the counts must not be used.
   combined[, .(
-    rate = sum(mc) / sum(cov),
+    rate = sum(rate * cov) / sum(cov),
     cov  = sum(cov),
     mc   = sum(mc)
   ), by = .(chr, pos, strand, site)]
+}
+
+
+#' Is this a list of groups, each a list of samples?
+#' @keywords internal
+#' @noRd
+.is_group_list <- function(x) {
+  is.list(x) && !is.data.frame(x) && length(x) > 0 &&
+    all(vapply(x, function(g) is.list(g) && !is.data.frame(g) &&
+                 length(g) > 0 && all(vapply(g, is.data.frame, logical(1))),
+               logical(1)))
+}
+
+
+#' Turn a list of groups into a list of samples with sample metadata
+#'
+#' Groups and samples are taken from the list structure, which is what
+#' normalization keeps; a \code{sample_metadata} attribute may still name
+#' samples or groups that were dropped.
+#' @return Named list of samples with a \code{sample_metadata} attribute
+#'   (\code{group_id}, \code{sample_id}).
+#' @keywords internal
+#' @noRd
+.flatten_group_list <- function(x) {
+  if (is.null(names(x)) || any(!nzchar(names(x)))) {
+    stop("A list of groups must have group names.", call. = FALSE)
+  }
+  sample_ids <- unlist(lapply(x, names), use.names = FALSE)
+  if (length(sample_ids) != sum(lengths(x)) || any(!nzchar(sample_ids))) {
+    stop("Every sample in a list of groups must be named.", call. = FALSE)
+  }
+  if (anyDuplicated(sample_ids)) {
+    stop("Sample names must be unique across groups; duplicated: ",
+         paste(unique(sample_ids[duplicated(sample_ids)]), collapse = ", "),
+         call. = FALSE)
+  }
+  flat <- unlist(unname(x), recursive = FALSE)
+  names(flat) <- sample_ids
+  attr(flat, "sample_metadata") <- data.table::data.table(
+    group_id = rep(names(x), lengths(x)), sample_id = sample_ids)
+  flat
 }
 
 

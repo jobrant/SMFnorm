@@ -53,16 +53,26 @@ individual plot functions (\code{\link{plot_efficiency}},
 \code{\link{plot_density}}, \code{\link{plot_ma}}, \code{\link{plot_pca}}).
 }
 \examples{
-\dontrun{
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE,
+                                              diagnostics = FALSE)
 report <- visualize_normalization(
-  data_list = list(
-    "Before" = split_data,
-    "After"  = normalized_data
-  ),
-  plots = c("efficiency", "density", "pca"),
-  output_file = "normalization_report.pdf"
+  data_list = list(Before = split_data, After = normalized_data),
+  plots = c("efficiency", "density")
 )
-}
+names(report$plots)
+report$combined
+
+# Written to a PDF only when a file is named
+pdf_file <- tempfile(fileext = ".pdf")
+report <- visualize_normalization(
+  data_list = list(Before = split_data, After = normalized_data),
+  output_file = pdf_file
+)
 
 }
 \seealso{

@@ -65,21 +65,24 @@
 #' between-group difference, which may be technical or biological and which
 #' only the between-group step (\code{rate_between_groups = TRUE}) removes.
 #'
-#' @examples
-#' \dontrun{
-#' normalized_data <- normalize_methylation_data(split_data,
-#'                                               rate_between_groups = FALSE)
-#' plot_efficiency(list(Before = split_data, After = normalized_data))
-#'
-#' # Relative efficiency of each sample within its group
-#' plot_efficiency(split_data, scale = "ratio")
-#'
-#' # Against all samples, to see differences between groups
-#' plot_efficiency(split_data, reference = "all")
-#' }
-#'
 #' @seealso \code{\link{normalize_methylation_rates}} for the correction this
 #'   plot displays.
+#'
+#' @examples
+#' example_dir <- system.file("extdata", "example", package = "SMFnorm")
+#' all_samples <- load_data(example_dir,
+#'                          file.path(example_dir, "sample_sheet.csv"))
+#' split_data <- split_by_groups(find_shared_sites(all_samples, quiet = TRUE))
+#' normalized_data <- normalize_methylation_data(split_data,
+#'                                               rate_between_groups = TRUE,
+#'                                               diagnostics = FALSE)
+#'
+#' # Each sample against all samples, before and after normalization
+#' plot_efficiency(list(Before = split_data, After = normalized_data),
+#'                 reference = "all")
+#'
+#' # Each sample against the mean of its own group (the default), as a ratio
+#' plot_efficiency(split_data, scale = "ratio")
 #'
 #' @export
 plot_efficiency <- function(meth_data,

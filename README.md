@@ -118,66 +118,59 @@ single_data <- load_single_file(
 
 ### Visualization and Diagnostics
 
-#### Within-Group Report (`plot_within_group_report`)
-- Focused on technical replicate normalization
-- Includes:
-  - QQ plots comparing replicates
-  - Density distributions
-  - Multiple visualizations per experimental group
+All plot functions take one dataset or a named list of stages (for example
+`list(Before = split_data, After = normalized_data)`), as lists or as
+`RangedSummarizedExperiment` / `BSseq` objects, and return ggplot objects.
 
-#### Between-Group Report (`plot_between_group_report`)
-- Evaluates group-level normalization effects
-- Features:
-  - Group mean comparisons
-  - Distribution plots
-  - Box plots showing group-level changes
+- `plot_efficiency()`: each sample's methylation rate against a reference
+  across rate bins. This is the quantity the normalization corrects.
+  `reference = "group"` (default) compares each sample with its own group and
+  shows what the within-group step does; `reference = "all"` compares it with
+  all samples and shows differences between groups.
+- `plot_density()`: distribution of methylation rates per sample.
+- `plot_pca()`: PCA or MDS of the samples.
+- `plot_ma()`: MA plot of a pair of samples.
+- `visualize_normalization()`: several of these together for a set of stages
+  (efficiency curve and density by default), written to a PDF when
+  `output_file` is given.
 
-### Key Features
-1. **Efficient Processing**
-   - Optimized for large datasets
-   - Uses data.table for fast operations
-   - Memory-efficient visualization using hexbin plots
+### Output
 
-2. **Flexible Normalization**
-   - Adjustable parameters for different experimental needs
-   - Structure preservation to maintain biological signals
-   - Independent control of within and between-group normalization
+- `create_RSE()` / `convertSE_to_list()`: convert between the list of groups
+  and a `RangedSummarizedExperiment`. The normalization functions also take
+  a `RangedSummarizedExperiment` or `BSseq` object directly and return the
+  same class.
+- `create_bedgraph()` and `create_bigwig()`: genome-browser tracks of
+  methylation rate or coverage, per sample or with replicates combined.
 
-3. **Comprehensive Visualization**
-   - Dense data visualization using hexbin plots
-   - Separate reports for within and between-group effects
-   - Customizable plotting parameters
+## Example
 
-4. **Quality Control**
-   - Diagnostic information during normalization
-   - Visual assessment of normalization effects
-   - Multiple metrics for evaluating normalization success
+A small simulated dataset ships with the package; the vignette
+(`vignette("SMFnorm")`) walks through it.
 
-## Technical Details
+```r
+library(SMFnorm)
 
-### Normalization Parameters
-- `sites_per_quantile`: Controls quantile bin size (default = 1000)
-- `within_alpha`: Shrinkage of site-level deviations in the within-group step (default = 1, none)
-- `between_alpha`: Shrinkage of site-level deviations in the between-group step (default = 1, none)
-- Dynamic quantile calculation based on dataset size
+example_dir <- system.file("extdata", "example", package = "SMFnorm")
+all_samples <- load_data(example_dir,
+                         file.path(example_dir, "sample_sheet.csv"))
+split_data <- split_by_groups(find_shared_sites(all_samples))
 
-### Visualization Options
-- Customizable color schemes (viridis color palettes)
-- Adjustable bin sizes for density plots
-- Optional data sampling for quick visualization
-- PDF export capability for reports
+# Look at the samples before choosing the between-group step
+plot_efficiency(split_data, reference = "all")
 
-## Future Developments
-- Additional normalization methods
-- Enhanced visualization options
-- Performance optimizations for very large datasets
-- Extended diagnostic capabilities
+normalized_data <- normalize_methylation_data(split_data,
+                                              rate_between_groups = TRUE)
+plot_efficiency(list(Before = split_data, After = normalized_data),
+                reference = "all")
+```
 
-## Usage
-The package is designed for methylation data analysis workflows, particularly suited for:
-- MAPit experimental data
-- Multi-group experimental designs
-- Datasets with technical replicates
-- Large-scale methylation studies
+## Normalization Parameters
 
-This implementation provides a robust framework for normalizing methylation data while maintaining biological significance and offering comprehensive diagnostic tools for quality assessment.
+- `rate_between_groups`: no default; see above
+- `within_alpha`, `between_alpha`: shrinkage of site-level deviations
+  (default 1, none; values below 1 are not recommended for differential
+  analysis)
+- `sites_per_quantile`: target number of sites per rate bin (default 1000)
+- `max_quantiles`: upper limit on the number of rate bins (default 50)
+- `min_coverage`: sites must have this coverage in every sample

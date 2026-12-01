@@ -1,0 +1,5 @@
+group_id,replicate,sample_id,file_name
+Control,1,Control_1,Control_1_GCH.tsv.gz
+Control,2,Control_2,Control_2_GCH.tsv.gz
+Treated,1,Treated_1,Treated_1_GCH.tsv.gz
+Treated,2,Treated_2,Treated_2_GCH.tsv.gz

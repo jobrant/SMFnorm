@@ -3,10 +3,29 @@
 \docType{package}
 \name{SMFnorm-package}
 \alias{SMFnorm-package}
-\title{SMFnorm: What the Package Does (Title Case)}
+\title{SMFnorm: Normalization of Labeling Efficiency in Single-Molecule Footprinting Data}
 \description{
-SMFnorm is a specialized R package designed for normalizing methylation data from genome-wide footprinting, such as MAPit-CpGiant or MAPit-RRBS, NOMe-seq or Fiber-seq. It implements a sophisticated quantile-bin shrinkage normalization process that addresses technical variation between replicates while preserving biological signals.
+Methyltransferase footprinting assays such as NOMe-seq, MAPit and other single-molecule footprinting methods read chromatin accessibility from the methylation an exogenous enzyme deposits. How completely each sample is labeled varies, and a difference in labeling efficiency between samples appears as a difference in methylation across the genome. SMFnorm removes it by quantile-bin normalization of methylation rates, within groups of replicates and optionally between groups, and provides loaders, diagnostic plots (including the efficiency curve of each sample), SummarizedExperiment and BSseq support, and bedGraph and BigWig export.
 
-SMFnorm is a specialized R package designed for normalizing methylation data from genome-wide footprinting, such as MAPit-CpGiant or MAPit-RRBS, NOMe-seq or Fiber-seq. It implements a sophisticated quantile-bin shrinkage normalization process that addresses technical variation between replicates while preserving biological signals.
+Methyltransferase footprinting assays such as NOMe-seq, MAPit and other single-molecule footprinting methods read chromatin accessibility from the methylation an exogenous enzyme deposits. How completely each sample is labeled varies, and a difference in labeling efficiency between samples appears as a difference in methylation across the genome. SMFnorm removes it by quantile-bin normalization of methylation rates, within groups of replicates and optionally between groups, and provides loaders, diagnostic plots (including the efficiency curve of each sample), SummarizedExperiment and BSseq support, and bedGraph and BigWig export.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/jobrant/SMFnorm}
+  \item Report bugs at \url{https://github.com/jobrant/SMFnorm/issues}
+}
+
+
+Useful links:
+\itemize{
+  \item \url{https://github.com/jobrant/SMFnorm}
+  \item Report bugs at \url{https://github.com/jobrant/SMFnorm/issues}
+}
+
+}
+\author{
+\strong{Maintainer}: Jason Orr Brant \email{jobrant@ufl.edu}
+
 }
 \keyword{internal}
