@@ -106,13 +106,13 @@ called as differential methylation across the genome. Such a gap does not
 need a batch effect. Efficiency varies from sample to sample, and with a
 few samples per group the group means differ by chance. In simulated
 experiments with four samples per group and a between-sample efficiency
-SD of 0.10, a quarter of experiments gave more than 100 false-positive
-regions and the worst gave over 1,500, against 20 to 50 with no gap. The
+SD of 0.10, about a third of experiments gave more than 100 false-positive
+regions and the worst gave over 1,500, against 20 to 60 with no gap. The
 within-group step does not help here: with a gap between the groups,
 within-group normalization alone gives as many false positives as the
 unnormalized data, or slightly more, because the gap is then tested
 against less replicate noise. With \code{TRUE} the same experiments stayed
-at 20 to 50 false positives, with no loss of sensitivity.
+at 20 to 60 false positives, with no loss of sensitivity.
 
 \strong{The risk with the between-group step: losing a broad biological
 difference.} The step cannot tell an efficiency gap from a genuine

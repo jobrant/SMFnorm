@@ -102,9 +102,9 @@ single_data <- load_single_file(
   - An efficiency gap does not need a batch effect. Efficiency varies from
     sample to sample, and with a few samples per group the group means differ
     by chance. In simulated experiments with four samples per group and a
-    between-sample efficiency SD of 0.10, a quarter gave more than 100
+    between-sample efficiency SD of 0.10, about a third gave more than 100
     false-positive regions without the between-group step (the worst over
-    1,500), against 20 to 50 with it.
+    1,500), against 20 to 60 with it.
   - The within-group step alone does not protect against such a gap.
   - The cost of `TRUE` grows with the share of the genome that truly differs:
     with 30% differing, 38% of the difference was kept (92% in unnormalized

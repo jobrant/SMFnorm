@@ -3,6 +3,12 @@ title: "Normalizing labeling efficiency in footprinting data with SMFnorm"
 author:
 - name: Jason Orr Brant
   affiliation: University of Florida
+- name: Kalyanee Shirlekar
+  affiliation: University of Florida
+- name: Heather Kates
+  affiliation: University of Florida
+- name: Xinyu Shen
+  affiliation: University of Florida
 package: SMFnorm
 output:
   BiocStyle::html_document:
