@@ -10,7 +10,11 @@ Authors@R:
              role = "aut", comment = c(ORCID = "0009-0007-2167-0766")),
       person("Heather", "Kates", email = "hkates@ufl.edu", role = "aut",
              comment = c(ORCID = "0000-0001-8490-2201")),
-      person("Xinyu", "Shen", email = "shenxinyu@ufl.edu", role = "aut"))
+      person("Xinyu", "Shen", email = "shenxinyu@ufl.edu", role = "aut"),
+      person("National Institute of General Medical Sciences",
+             role = "fnd", comment = "NIH award RM1GM139690"),
+      person("National Cancer Institute", role = "fnd",
+             comment = "NIH award P30CA247796"))
 Description: Methyltransferase footprinting assays such as NOMe-seq, MAPit
     and other single-molecule footprinting methods read chromatin
     accessibility from the methylation an exogenous enzyme deposits. How
