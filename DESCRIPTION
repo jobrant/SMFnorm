@@ -4,10 +4,12 @@ Title: Normalization of Labeling Efficiency in Single-Molecule Footprinting Data
 Version: 0.99.0
 Authors@R: 
     c(person("Jason Orr", "Brant", email = "jobrant@ufl.edu",
-             role = c("aut", "cre")),
+             role = c("aut", "cre"),
+             comment = c(ORCID = "0000-0002-9800-9251")),
       person("Kalyanee", "Shirlekar", email = "kshirlekar@ufl.edu",
-             role = "aut"),
-      person("Heather", "Kates", email = "hkates@ufl.edu", role = "aut"),
+             role = "aut", comment = c(ORCID = "0009-0007-2167-0766")),
+      person("Heather", "Kates", email = "hkates@ufl.edu", role = "aut",
+             comment = c(ORCID = "0000-0001-8490-2201")),
       person("Xinyu", "Shen", email = "shenxinyu@ufl.edu", role = "aut"))
 Description: Methyltransferase footprinting assays such as NOMe-seq, MAPit
     and other single-molecule footprinting methods read chromatin
