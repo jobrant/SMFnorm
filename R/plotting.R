@@ -626,7 +626,7 @@ plot_pca <- function(meth_data,
     message(plot_type, " report saved to ", report_file)
     return(report_file)
   }, error = function(e) {
-    message("Error saving ", plot_type, " report: ", e$message)
+    message("Could not save the ", plot_type, " report: ", e$message)
     return(NULL)
   })
 }

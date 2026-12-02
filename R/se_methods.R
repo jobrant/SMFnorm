@@ -168,8 +168,8 @@
   keep <- !(rowSums(is.na(mats$cov)) > 0 | rowSums(is.na(mats$rate)) > 0)
   n_na <- sum(!keep)
   if (n_na > 0) {
-    message(sprintf(paste0("Dropping %d of %d sites with a missing coverage or ",
-                           "rate in at least one sample."), n_na, length(keep)))
+    message("Dropping ", n_na, " of ", length(keep),
+            " sites with a missing coverage or rate in at least one sample.")
   }
   if (!is.null(min_coverage) && min_coverage > 0) {
     enough <- rowSums(mats$cov >= min_coverage, na.rm = TRUE) == ncol(mats$cov)

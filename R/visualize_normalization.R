@@ -162,7 +162,7 @@ visualize_normalization <- function(data_list,
       grDevices::dev.off()
       message("Combined report saved to ", output_file)
     }, error = function(e) {
-      message("Error saving combined report: ", e$message)
+      message("Could not save the combined report: ", e$message)
     })
   }
   

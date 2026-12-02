@@ -158,7 +158,7 @@
       if (grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) {
         invokeRestart("muffleWarning")
       }
-      stop("Error reading ", file, ": ", conditionMessage(w),
+      stop("Could not read ", file, ": ", conditionMessage(w),
            " (the file may be truncated or corrupt).", call. = FALSE)
     })
 
@@ -194,9 +194,9 @@
     bad[1] <- FALSE
   }
   if (any(bad)) {
-    stop(sprintf(paste0("%s: line %d is not a valid record (expected chr, pos, ",
-                        "strand, site, mc, cov separated by tabs)."),
-                 file, line_no[which(bad)[1]]), call. = FALSE)
+    stop(file, ": line ", line_no[which(bad)[1]],
+         " is not a valid record (expected chr, pos, strand, site, mc, cov ",
+         "separated by tabs).", call. = FALSE)
   }
   wrong <- keep & (mc < 0L | cov < 0L | mc > cov)
   if (any(wrong)) {
@@ -306,10 +306,9 @@
 .post_process_samples <- function(all_samples, sample_data, files.list) {
   chr_levels <- .chr_levels(all_samples)
   if (!is.null(chr_levels)) {
-    message(sprintf(paste0("Chromosome names other than 1-22, X, Y and M found ",
-                           "(%d names in total); site identifiers are numbered ",
-                           "from the names in these samples."),
-                    length(chr_levels)))
+    message("Chromosome names other than 1-22, X, Y and M found (",
+            length(chr_levels), " names in total); site identifiers are ",
+            "numbered from the names in these samples.")
   }
   for (i in seq_along(all_samples)) {
     df <- all_samples[[i]]
@@ -643,7 +642,7 @@ process_single_sample_cpp <- function(sample_df, type, out, group_name = NULL, s
     }
     return(out_file)
   }, error = function(e) {
-    stop("Error in C++ implementation: ", conditionMessage(e))
+    stop("The C++ implementation failed: ", conditionMessage(e))
   })
 }
 

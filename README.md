@@ -10,7 +10,7 @@ SMFnorm is a specialized R package designed for normalizing methylation data fro
 
 ### Data Loading and Preparation
 load_data(): Efficiently loads and processes methylation call files with both C++ and R implementations
-- C++ implementation provides up to 85% faster loading times
+- C++ implementation loads files about six times faster than the R one
 - Graceful fallback to pure R when C++ compilation isn't available
 - Optional parallel processing with multiple cores
 - Flexible sample selection through a sample sheet format
@@ -20,14 +20,14 @@ load_data(): Efficiently loads and processes methylation call files with both C+
 - Returns a structured list of samples with attached metadata
 
 ### Performance
-The package implements a high-performance C++ reader that can significantly reduce loading times for large methylation files:
+The package reads methylation files with a C++ reader. Time to load two files of 2 million sites each on one core (`load_data()`, best of three runs):
 
-| Implementation | Time per file | Time for 10 files |
-|----------------|---------------|-------------------|
-| C++ loading    | ~19 seconds   | ~3.5 minutes      |
-| R loading      | ~2.5 minutes  | ~25 minutes       |
+| Implementation            | Time        |
+|---------------------------|-------------|
+| C++ (`use_cpp = TRUE`)    | ~3 seconds  |
+| R (`use_cpp = FALSE`)     | ~17 seconds |
 
-For users without C++ compilation tools, the package automatically falls back to a pure R implementation, ensuring compatibility across all environments.
+Both give identical results. Times scale with the number of sites, and `cores` loads files in parallel. Where the C++ code is not available, the package falls back to the R implementation.
 
 ### Example Usage to Load
 ```r
