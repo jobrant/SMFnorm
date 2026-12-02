@@ -26,7 +26,8 @@
 #'
 #' @return A list containing:
 #'   \item{plots}{Named list of ggplot objects}
-#'   \item{combined}{Combined patchwork plot (if output_file specified)}
+#'   \item{combined}{Combined patchwork plot, or \code{NULL} when no
+#'     \code{output_file} is given}
 #'   \item{report_files}{Named list of paths to individual PDF reports}
 #'
 #' @seealso \code{\link{plot_efficiency}}, \code{\link{plot_density}},
@@ -45,7 +46,7 @@
 #'   plots = c("efficiency", "density")
 #' )
 #' names(report$plots)
-#' report$combined
+#' report$plots$density
 #'
 #' # Written to a PDF only when a file is named
 #' pdf_file <- tempfile(fileext = ".pdf")

@@ -112,10 +112,12 @@ sample, how far its rate is from a reference in every bin. A sample labeled
 less efficiently lies below the reference, and by more at higher rates.
 
 With `reference = "all"` every sample is compared with the mean of all
-samples, which shows differences within and between groups:
+samples, which shows differences within and between groups. The default of
+50 bins suits real data with hundreds of thousands of sites or more; the
+example has 6,000, so 15 bins are used here to keep enough sites in each.
 
 ```{r efficiency-raw}
-plot_efficiency(split_data, reference = "all")
+plot_efficiency(split_data, reference = "all", n_bins = 15)
 ```
 
 The two `Treated` samples lie below the two `Control` samples across the
@@ -166,10 +168,13 @@ normalized. Read counts and coverage are left as observed.
 
 ```{r efficiency-after, fig.height = 4.5}
 plot_efficiency(list(Before = split_data, After = normalized),
-                reference = "all")
+                reference = "all", n_bins = 15)
 ```
 
-After normalization all four samples follow the reference.
+After normalization all four samples follow the reference. What is left is
+sampling noise: each point is the mean of only 400 sites, and the curves
+become smooth as the number of sites grows (see
+[Efficiency curves of real data]).
 
 For comparison, the within-group step alone brings each pair of replicates
 together and leaves the groups apart. SMFnorm warns when it is asked to do
@@ -181,8 +186,23 @@ within_only <- normalize_methylation_data(
     min_coverage = 10,
     rate_between_groups = FALSE,
     diagnostics = FALSE)
-plot_efficiency(within_only, reference = "all")
+plot_efficiency(within_only, reference = "all", n_bins = 15)
 ```
+
+## Efficiency curves of real data
+
+The curves above are uneven because the example is small. The figure below
+shows the same plot for a NOMe-seq experiment with two conditions, of four
+and two replicates, and 3.6 million GpC sites covered at least 10 times in
+every sample. With about 73,000 sites in each of the 50 bins the curves are
+smooth, and after both steps every sample lies on the reference.
+
+```{r real-data, echo = FALSE, out.width = "100%", fig.cap = "Efficiency curves of a NOMe-seq experiment (3.6 million GpC sites, six samples): raw, after the within-group step, and after the within- and between-group steps."}
+knitr::include_graphics("real_data_efficiency.png")
+```
+
+These data are too large to ship with the package; the figure was drawn with
+`inst/scripts/make_vignette_figure.R`.
 
 ## What happened to the real difference
 
@@ -216,12 +236,15 @@ as they were.
 individual functions are `plot_efficiency()`, `plot_density()`, `plot_pca()`
 and `plot_ma()`.
 
-```{r report, fig.height = 6}
+```{r report, fig.height = 3.5}
 report <- visualize_normalization(
     data_list = list(Before = split_data, After = normalized),
     plots = c("efficiency", "density"))
-report$combined
+names(report$plots)
+report$plots$density
 ```
+
+Name an `output_file` to write the plots to a PDF report.
 
 # Working with Bioconductor objects
 
