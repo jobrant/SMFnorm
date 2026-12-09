@@ -56,9 +56,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
     lol <- lol[groups]
   }
 
-  # Group and sample of every column, taken from the list structure. They used
-  # to be recovered by splitting the column name at its first underscore, which
-  # put a group called "WT_treated" in group "WT".
+  # Group and sample of every column, taken from the list structure.
   col_groups  <- rep(names(lol), lengths(lol))
   col_samples <- unlist(lapply(lol, names), use.names = FALSE)
   col_ids <- paste(col_groups, col_samples, sep = "_")
@@ -67,7 +65,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
          paste(unique(col_ids[duplicated(col_ids)]), collapse = ", "))
   }
   
-  # ── PART 1: Metadata Extraction ──
+  # Metadata Extraction
   key_cols <- c("chr", "pos", "strand", "site")
   
   if (verbose) message("Extracting master metadata and rowRanges...")
@@ -101,7 +99,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
     uniqueID = meta$uniqueID
   )
   
-  # ── PART 2: Flattening and Matrix Pre-allocation ──
+  # Flattening and Matrix Pre-allocation
   if (verbose) message("Flattening structure and pre-allocating matrices...")
   
   flat_reps <- unlist(unname(lol), recursive = FALSE)
@@ -113,7 +111,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
   cov_matrix  <- matrix(NA_real_, nrow = num_rows, ncol = num_reps)
   rate_matrix <- matrix(NA_real_, nrow = num_rows, ncol = num_reps)
   
-  # ── PART 3: Alignment Loop (using numeric uid) ──
+  # Alignment Loop (using numeric uid)
   if (verbose) message("Aligning samples to the column metadata...")
   
   iteration_names <- names(flat_reps)
@@ -134,7 +132,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
     flat_reps[[curr_rep_name]] <- NULL
   }
   
-  # ── PART 4: Column Metadata ──
+  # Column Metadata
   if (verbose) message("Building colData...")
   
   colnames(cov_matrix) <- colnames(rate_matrix) <- col_ids
@@ -147,7 +145,7 @@ create_RSE <- function(lol, groups = NULL, exp_metadata = list(), verbose = TRUE
     stringsAsFactors = FALSE
   )
 
-  # ── PART 5: Assembly ──
+  # Assembly
   if (verbose) message("Assembling RangedSummarizedExperiment...")
   
   rse <- SummarizedExperiment::SummarizedExperiment(

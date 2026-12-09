@@ -64,7 +64,6 @@ load_data <- function(dir_path, sample_sheet, type = NULL, groups = NULL,
   }
 
   # If we reach here, we're loading multiple files
-
   if (is.null(sample_sheet)) {
     stop("sample_sheet must be provided when not using single_file")
   }

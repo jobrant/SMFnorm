@@ -68,7 +68,7 @@ convertSE_to_list <- function(rse, groups = NULL, verbose = TRUE) {
               paste(missing_groups, collapse = ", "))
     }
 
-    # Subset SE or RSE and our parsed vectors
+    # Subset SE or RSE and the parsed vectors
     rse <- rse[, keep_idx]
 
     # CRITICAL: Drop unused factor levels in colData (e.g., removing Group B labels)
@@ -81,7 +81,7 @@ convertSE_to_list <- function(rse, groups = NULL, verbose = TRUE) {
 
 
 
-  # Step 2: Extracting genomic metadata from rowRanges..."
+  # Step 2: Extracting genomic metadata from rowRanges"
   if (verbose) message("Extracting genomic metadata from rowRanges...")
   # Extract the 'spine' (chr, pos, strand, etc.)
   # mcols() extracts the metadata columns like 'site' and 'uniqueID'

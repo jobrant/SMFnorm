@@ -105,8 +105,7 @@ create_bigwig <- function(
     normalize_coverage = FALSE)
 {
   # Check rtracklayer availability
-  
-  if (!requireNamespace("rtracklayer", quietly = TRUE)) {
+    if (!requireNamespace("rtracklayer", quietly = TRUE)) {
     stop(
       "The 'rtracklayer' package is required for BigWig export.\n",
       "Install it with: BiocManager::install('rtracklayer')"

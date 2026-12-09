@@ -88,7 +88,7 @@ visualize_normalization <- function(data_list,
     stop("Length of 'stages' must match length of 'data_list'.")
   }
   
-  # --- Output directory ---
+  # Output directory
   # Files are written only where the caller asked for them. This used to
   # write a PDF per plot into the working directory when neither was given.
   if (is.null(output_dir) && !is.null(output_file)) {
@@ -99,7 +99,7 @@ visualize_normalization <- function(data_list,
     message("Created output directory: ", output_dir)
   }
   
-  # --- Generate plots ---
+  # Generate plots
   plot_objects <- list()
   report_files <- list()
   
@@ -131,7 +131,7 @@ visualize_normalization <- function(data_list,
     return(list(plots = list(), combined = NULL, report_files = list()))
   }
   
-  # --- Combined report ---
+  # Combined report
   combined_report <- NULL
   if (!is.null(output_file) && length(plot_objects) > 0) {
     tryCatch({

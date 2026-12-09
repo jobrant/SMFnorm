@@ -718,7 +718,6 @@ process_all_samples <- function(data_list, type, out,
 }
 
 
-# =============================================================================
 # Numeric UID encoding for fast site identification
 #
 # Replaces the slow paste(chr, pos, site, sep="_") with a numeric key that
@@ -737,7 +736,6 @@ process_all_samples <- function(data_list, type, out,
 #
 # R double precision: exact integers up to 2^53 ~ 9e15, so chr_int can reach
 # about 900,000 with no loss of precision.
-# =============================================================================
 
 #' Fixed codes for the standard chromosome names
 #'

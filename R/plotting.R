@@ -12,10 +12,7 @@ utils::globalVariables(c(
   "sample1_rate", "sample2_rate"
 ))
 
-
-# =========================================================================
 # Exported Plot Functions
-# =========================================================================
 
 #' Density Plot of Methylation Rates
 #'
@@ -339,9 +336,7 @@ plot_pca <- function(meth_data,
 }
 
 
-# =========================================================================
 # Internal Helper Functions
-# =========================================================================
 
 #' Detect whether input is single-stage or multi-stage and return a
 #' named list of stage data
@@ -587,7 +582,7 @@ plot_pca <- function(meth_data,
 }
 
 
-# --- Report layout and saving helpers -----------------------------------
+# Report layout and saving helpers
 
 #' Determine optimal layout for a set of plots
 #' @keywords internal

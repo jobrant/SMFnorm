@@ -66,9 +66,9 @@
 #' \strong{The risk with the between-group step: losing a broad biological
 #' difference.} The step cannot tell an efficiency gap from a genuine
 #' difference shared by a large part of the genome, and removes both. In
-#' simulations where 30\% of the genome truly differed between the groups,
-#' \code{TRUE} kept 38\% of that difference (the unnormalized data kept
-#' 92\%) and pushed the opposite shift onto the rest of the genome, giving
+#' simulations where 30% of the genome truly differed between the groups,
+#' \code{TRUE} kept 38% of that difference (the unnormalized data kept
+#' 92%) and pushed the opposite shift onto the rest of the genome, giving
 #' thousands of false positives there. The loss grows with the share of the
 #' genome that differs. Local differences such as individual footprints or
 #' differentially accessible regions are kept.
@@ -210,7 +210,7 @@ normalize_methylation_data <- function(data_list,
   # the same sites in the same order.
   .check_sites_aligned(unlist(unname(data_list), recursive = FALSE))
 
-  # Step 0: Filter by minimum coverage. A site is kept only if EVERY sample
+  # Filter by minimum coverage. A site is kept only if EVERY sample
   # reaches min_coverage there, so all samples keep the same sites. Filtering
   # each sample on its own coverage would leave them with different rows.
   if (min_coverage > 0) {
@@ -232,7 +232,7 @@ normalize_methylation_data <- function(data_list,
     }
   }
 
-  # Step 1: Rate normalization
+  # Rate normalization
   if (normalize_rates) {
     data_list <- normalize_methylation_rates(data_list,
                                              within_groups = rate_within_groups,

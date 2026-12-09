@@ -82,7 +82,7 @@
 #'   positives as the unnormalized data, or more. Only the between-group step
 #'   removes it. With
 #'   \code{within_groups = TRUE} and \code{between_groups = FALSE}, a warning
-#'   is issued when the groups' mean rates differ by more than 5\% of their
+#'   is issued when the groups' mean rates differ by more than 5% of their
 #'   average.
 #'
 #' @return List of lists containing normalized methylation data, with the
@@ -146,7 +146,7 @@ normalize_methylation_rates <- function(data_list,
     .warn_unequal_group_rates(result)
   }
 
-  # Step 1: Within-group normalization
+  # Within-group normalization
   if(within_groups) {
     if(diagnostics) message("=== Performing within-group normalization ===")
     result <- lapply(names(result), function(group) {
@@ -162,7 +162,7 @@ normalize_methylation_rates <- function(data_list,
     names(result) <- names(data_list)
   }
 
-  # Step 2: Between-group normalization
+  # Between-group normalization
   if(between_groups) {
     if(diagnostics) message("=== Performing between-group normalization ===")
     # Flatten data for between-group normalization
