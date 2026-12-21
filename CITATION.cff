@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use SMFnorm, please cite it using the metadata below."
+type: software
+title: "SMFnorm: Normalization of Labeling Efficiency in Single-Molecule Footprinting Data"
+version: 0.99.0
+abstract: >-
+  Methyltransferase footprinting assays such as NOMe-seq, MAPit and other
+  single-molecule footprinting methods read chromatin accessibility from the
+  methylation an exogenous enzyme deposits. How completely each sample is
+  labeled varies, and a difference in labeling efficiency between samples
+  appears as a difference in methylation across the genome. SMFnorm removes it
+  by quantile-bin normalization of methylation rates, within groups of
+  replicates and optionally between groups, and provides loaders, diagnostic
+  plots (including the efficiency curve of each sample), SummarizedExperiment
+  and BSseq support, and bedGraph and BigWig export.
+authors:
+  - given-names: Jason Orr
+    family-names: Brant
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0000-0002-9800-9251"
+  - given-names: Saesha
+    family-names: Wani
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0000-0003-4614-7289"
+  - given-names: Xinyu
+    family-names: Shen
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0009-0000-1954-5965"
+  - given-names: Kalyanee
+    family-names: Shirlekar
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0009-0007-2167-0766"
+  - given-names: Heather
+    family-names: Kates
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0000-0001-8490-2201"
+  - given-names: Rhonda
+    family-names: Bacher
+    affiliation: University of Florida
+    orcid: "https://orcid.org/0000-0001-5787-476X"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/jobrant/SMFnorm"
+url: "https://github.com/jobrant/SMFnorm"
+keywords:
+  - single-molecule footprinting
+  - chromatin accessibility
+  - methyltransferase footprinting
+  - MAPit
+  - NOMe-seq
+  - DNA methylation
+  - normalization
+  - R
+  - Bioconductor
